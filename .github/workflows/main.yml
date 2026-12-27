@@ -1,0 +1,32 @@
+name: Update VLESS Subscriptions Every Hour
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Запуск каждый 1 час (в 00 минут каждого часа)
+  workflow_dispatch:     # Кнопка ручного запуска
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run multi-file checker
+        run: python check.py
+
+      - name: Commit and push updated subscriptions
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add subs/
+          git commit -m "Hourly update: 30 diverse servers" || exit 0
+          git push
